@@ -1,0 +1,72 @@
+import time
+--- PERSONAL USER PROFILE ---
+USER_ENJOYS_COLD = True
+FORCE_SLANG = True
+def get_weather_data():
+"""
+Simulated Web API call.
+In your final code, this function will use the Web Search API
+to fetch real-time JSON data from OpenWeatherMap.
+"""
+# Example raw data returned from an API
+return {
+"temp": 42, # Actual temperature in Fahrenheit
+"wind_speed": 18, # Wind speed in mph
+"cloud_cover": 85, # Cloud percentage
+"is_raining": True # Precipitation status
+}
+def process_jarvis_logic():
+# 1. Fetch live data from the web API link
+weather = get_weather_data()
+actual_temp = weather["temp"]
+wind = weather["wind_speed"]
+clouds = weather["cloud_cover"]
+raining = weather["is_raining"]
+# 2. Initialize the perceived temperature
+perceived_temp = actual_temp
+# 3. Apply Environmental Multipliers (Wind & Clouds)
+if wind > 15:
+perceived_temp -= 4 # Strong wind strips away body heat layers
+if clouds > 70:
+perceived_temp -= 3 # High cloud cover blocks direct solar warmth
+# 4. Initialize output variables
+recommendation = ""
+safety_warning = ""
+vibe_tag = ""
+# 5. Core Safety Overrides & Clothing Decision Tree
+if raining and actual_temp < 50:
+# Strict hypothermia safety override
+recommendation = "a heavy waterproof coat"
+safety_warning = "CRITICAL: Moisture combined with temps below 50 degrees spikes your hypothermia risk."
+vibe_tag = "freezing"
+elif raining and actual_temp >= 50:
+recommendation = "a light rain jacket or a water-resistant hoodie"
+vibe_tag = "raining"
+else:
+# Dry weather logic based on your custom thresholds
+if perceived_temp >= 60:
+recommendation = "no hoodie at all. You are perfectly good to go"
+vibe_tag = "good_weather"
+elif 40 <= perceived_temp < 60:
+recommendation = "a light hoodie. It is perfectly dialed in for this range"
+vibe_tag = "good_weather"
+elif 38 <= perceived_temp < 40:
+recommendation = "your thicker hoodie to keep the edge off"
+vibe_tag = "freezing"
+elif perceived_temp < 38:
+recommendation = "a full winter coat. It has officially dropped past your comfort zone"
+vibe_tag = "freezing"
+# 6. Format the final output string
+response = f"Current stats: {actual_temp} degrees, wind at {wind} mph, with {clouds}% cloud cover. "
+if wind > 15 or clouds > 70:
+response += f"Because of the weather conditions, it physically feels closer to {perceived_temp} degrees out there. "
+response += f"My recommendation is to grab {recommendation}. "
+if safety_warning:
+response += f"\n[{safety_warning}]"
+return response, vibe_tag
+Test the script loop local simulation
+if name == "main":
+assistant_output, current_vibe = process_jarvis_logic()
+print("--- ASSISTANT LOGIC DEPLOYED ---")
+print(assistant_output)
+print(f"Target Vibe Tag for JSON Lookup: {current_vibe}")
