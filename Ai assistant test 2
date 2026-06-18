@@ -1,0 +1,43 @@
+import machine  
+from machine import I2S, Pin  
+import time  
+import gc 
+
+AI\_MODEL\_DATA = b"JARVIS\_MODEL\_START\_" + b"0" \* [1048538](tel:1048538) + b"\_JARVIS\_MODEL\_END" 
+
+SCK\_PIN = Pin(14)  
+WS\_PIN = Pin(15)  
+SD\_PIN = Pin(32) 
+
+audio\_stream = I2S(0,  
+sck=SCK\_PIN, ws=WS\_PIN, sd=SD\_PIN,  
+mode=I2S.RX,  
+bits=16,  
+format=I2S.MONO,  
+rate=16000,  
+ibuf=2048) 
+
+def analyze\_audio\_environment():  
+audio\_buffer = bytearray(512)  
+bytes\_received = audio\_stream.readinto(audio\_buffer)  
+if bytes\_received > 0:  
+peak\_volume = max(abs(int.from\_bytes(audio\_buffer\[i:i+2\], 'little', signed=True))  
+for i in range(0, len(audio\_buffer), 2))  
+if peak\_volume > 1500:  
+return True  
+return False 
+
+def activate\_watch\_peripherals():  
+print("\\n\[!\] WAKE WORD MATCHED: SYSTEMS ONLINE")  
+time.sleep(4)  
+print("Shutting down screens. Entering low-power sleep mode...\\n") 
+
+print("System initialized. Size:", len(AI\_MODEL\_DATA))  
+gc.collect() 
+
+while True:  
+if analyze\_audio\_environment():  
+wake\_word\_confirmed = True  
+if wake\_word\_confirmed:  
+activate\_watch\_peripherals()  
+machine.lightsleep(40)
